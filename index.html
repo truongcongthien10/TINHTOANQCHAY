@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tính Thất Thoát Nước - HueWACO</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 14px; background: #f0f4f8; color: #1e293b; }
+    .card { max-width: 480px; margin: auto; background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    h1 { font-size: 20px; margin: 0 0 4px; color: #0369a1; text-align: center; }
+    .sub { font-size: 13px; color: #64748b; text-align: center; margin-bottom: 16px; }
+    .step-title { font-size: 14px; font-weight: 700; margin: 14px 0 8px; color: #0f172a; }
+    
+    /* Nút chọn sự cố */
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-type {
+      padding: 12px 8px; border: 2px solid #cbd5e1; border-radius: 10px;
+      background: #f8fafc; font-size: 13px; font-weight: 600; color: #334155;
+      cursor: pointer; text-align: center; line-height: 1.3;
+    }
+    .btn-type.active { border-color: #0284c7; background: #e0f2fe; color: #0369a1; }
+
+    /* Ô nhập liệu */
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, select {
+      width: 100%; padding: 12px; font-size: 16px; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; outline: none; background: #fff;
+    }
+    input:focus, select:focus { border-color: #0284c7; }
+    .row { display: flex; gap: 8px; }
+    .row > div { flex: 1; }
+    .quick-d { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      padding: 6px 10px; font-size: 12px; font-weight: 600; background: #e2e8f0;
+      border-radius: 6px; border: none; cursor: pointer; color: #334155;
+    }
+    .chip:active { background: #0284c7; color: #fff; }
+    .hint { font-size: 12px; color: #64748b; margin-top: 4px; }
+
+    /* Nút tính toán */
+    .btn-calc {
+      width: 100%; padding: 14px; font-size: 16px; font-weight: 700;
+      color: #fff; background: #0284c7; border: none; border-radius: 12px;
+      margin-top: 8px; cursor: pointer;
+    }
+    .btn-calc:active { background: #0369a1; }
+
+    /* Kết quả */
+    .result-box {
+      margin-top: 16px; padding: 14px; border-radius: 12px;
+      background: #f0f9ff; border: 2px solid #bae6fd; display: none;
+    }
+    .res-item { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0; }
+    .res-label { font-size: 14px; color: #334155; }
+    .res-val { font-size: 22px; font-weight: 800; color: #0369a1; }
+    .res-val.total { color: #dc2626; }
+    .btn-copy {
+      width: 100%; padding: 11px; margin-top: 10px; font-size: 14px; font-weight: 600;
+      color: #0369a1; background: #fff; border: 1.5px solid #0284c7; border-radius: 10px; cursor: pointer;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>TÍNH LƯỢNG NƯỚC SỰ CỐ</h1>
+  <div class="sub">Công cụ hiện trường • Mô hình FAVAD (HueWACO)</div>
+
+  <!-- BƯỚC 1 -->
+  <div class="step-title">1. Chọn loại sự cố</div>
+  <div class="grid" id="typeGrid">
+    <button type="button" class="btn-type active" data-type="be_hdpe">Bể / Đứt lìa<br>ống HDPE</button>
+    <button type="button" class="btn-type" data-type="han_hdpe">Xì mối hàn nhiệt<br>HDPE</button>
+    <button type="button" class="btn-type" data-type="nut_hdpe">Nứt ống nhựa<br>HDPE</button>
+    <button type="button" class="btn-type" data-type="nut_gang">Nứt ống<br>Gang</button>
+    <button type="button" class="btn-type" data-type="roang_hdpe">Xì roăng phụ kiện<br>HDPE (măng sông/cút)</button>
+    <button type="button" class="btn-type" data-type="roang_gang">Xì roăng phụ kiện<br>Gang</button>
+  </div>
+
+  <!-- BƯỚC 2 -->
+  <div class="step-title">2. Nhập thông số thực tế</div>
+
+  <!-- Ô nhập cho Bể / Đứt lìa ống -->
+  <div class="field" id="boxD">
+    <label>Đường kính trong ống D (cm)</label>
+    <input type="number" id="inputD" step="0.1" placeholder="Ví dụ: 9.0 (cho ống D110)">
+    <div class="quick-d">
+      <button type="button" class="chip" onclick="setD(5.1)">D63</button>
+      <button type="button" class="chip" onclick="setD(7.3)">D90</button>
+      <button type="button" class="chip" onclick="setD(9.0)">D110</button>
+      <button type="button" class="chip" onclick="setD(13.0)">D160</button>
+      <button type="button" class="chip" onclick="setD(16.3)">D200</button>
+    </div>
+    <div class="field" style="margin-top:10px; margin-bottom:0;">
+      <label>Số đầu ống chảy nước</label>
+      <select id="numEnds">
+        <option value="1">1 đầu (mạng nhánh cụt)</option>
+        <option value="2">2 đầu (mạng vòng, chảy cả 2 phía)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Ô nhập cho Nứt / Xì mối hàn -->
+  <div class="field hidden" id="boxLW">
+    <div class="row">
+      <div>
+        <label>Chiều dài L (cm)</label>
+        <input type="number" id="inputL" step="0.1" placeholder="cm">
+      </div>
+      <div>
+        <label>Chiều rộng w (cm)</label>
+        <input type="number" id="inputW" step="0.1" placeholder="cm">
+      </div>
+    </div>
+  </div>
+
+  <!-- Ghi chú cho Xì roăng -->
+  <div class="field hidden" id="boxRoangNote">
+    <div class="hint" id="roangHint" style="background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;"></div>
+  </div>
+
+  <!-- Áp lực nước -->
+  <div class="field">
+    <div class="row">
+      <div style="flex: 1.5;">
+        <label>Áp lực nước lúc sự cố</label>
+        <input type="number" id="inputH" step="0.1" value="20" placeholder="Nhập số">
+      </div>
+      <div style="flex: 1;">
+        <label>Đơn vị</label>
+        <select id="unitH">
+          <option value="m" selected>m (cột nước)</option>
+          <option value="bar">bar</option>
+        </select>
+      </div>
+    </div>
+    <div class="hint">Nếu ống âm dưới đất ngập nước, hãy trừ chiều sâu nước ngập hố.</div>
+  </div>
+
+  <!-- Thời gian chảy -->
+  <div class="field">
+    <div class="row">
+      <div>
+        <label>Thời gian chảy (giờ)</label>
+        <input type="number" id="inputHour" min="0" value="1">
+      </div>
+      <div>
+        <label>Phút lẻ</label>
+        <input type="number" id="inputMin" min="0" max="59" value="0">
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="btn-calc" onclick="tinhToan()">TÍNH KẾT QUẢ</button>
+
+  <!-- BƯỚC 3: KẾT QUẢ -->
+  <div class="result-box" id="resultBox">
+    <div class="res-item">
+      <span class="res-label">Lưu lượng chảy (Q):</span>
+      <span class="res-val" id="resQ">0 m³/h</span>
+    </div>
+    <div class="res-item">
+      <span class="res-label">Tổng thất thoát (V):</span>
+      <span class="res-val total" id="resV">0 m³</span>
+    </div>
+    <button type="button" class="btn-copy" id="btnCopy" onclick="copyReport()">Sao chép báo cáo gửi Zalo</button>
+  </div>
+</div>
+
+<script>
+  let currentType = 'be_hdpe';
+  let lastReport = '';
+
+  const typeNames = {
+    be_hdpe: 'Bể / Đứt lìa ống HDPE',
+    han_hdpe: 'Xì mối hàn nhiệt HDPE',
+    nut_hdpe: 'Nứt ống nhựa HDPE',
+    nut_gang: 'Nứt ống Gang',
+    roang_hdpe: 'Xì roăng phụ kiện HDPE',
+    roang_gang: 'Xì roăng phụ kiện Gang'
+  };
+
+  // Xử lý chọn loại sự cố
+  document.querySelectorAll('.btn-type').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.btn-type').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentType = btn.dataset.type;
+
+      document.getElementById('boxD').classList.toggle('hidden', currentType !== 'be_hdpe');
+      document.getElementById('boxLW').classList.toggle('hidden', !['han_hdpe', 'nut_hdpe', 'nut_gang'].includes(currentType));
+      document.getElementById('boxRoangNote').classList.toggle('hidden', !['roang_hdpe', 'roang_gang'].includes(currentType));
+
+      if (currentType === 'roang_hdpe') {
+        document.getElementById('roangHint').innerText = 'Đã tính sẵn trung bình khe xì roăng HDPE (dài 3cm x rộng 0.4cm, A0 = 1.2 cm²). Chỉ cần nhập áp lực và thời gian.';
+      } else if (currentType === 'roang_gang') {
+        document.getElementById('roangHint').innerText = 'Đã tính sẵn trung bình khe xì roăng Gang (dài 15cm x rộng 0.75cm, A0 = 11.25 cm²). Chỉ cần nhập áp lực và thời gian.';
+      }
+      document.getElementById('resultBox').style.display = 'none';
+    });
+  });
+
+  function setD(val) {
+    document.getElementById('inputD').value = val;
+  }
+
+  function tinhToan() {
+    let hVal = parseFloat(document.getElementById('inputH').value) || 0;
+    const unit = document.getElementById('unitH').value;
+    const H = unit === 'bar' ? hVal * 10.2 : hVal; // Đổi bar sang m cột nước
+
+    const hours = parseFloat(document.getElementById('inputHour').value) || 0;
+    const mins = parseFloat(document.getElementById('inputMin').value) || 0;
+    const t = hours + (mins / 60);
+
+    if (H <= 0) { alert('Vui lòng nhập áp lực nước lớn hơn 0!'); return; }
+
+    let Q = 0;
+    let detailText = '';
+
+    if (currentType === 'be_hdpe') {
+      const D = parseFloat(document.getElementById('inputD').value) || 0;
+      const ends = parseInt(document.getElementById('numEnds').value) || 1;
+      if (D <= 0) { alert('Vui lòng nhập đường kính trong ống D!'); return; }
+      const A0 = (Math.PI * D * D) / 4;
+      Q = 1.595 * 0.82 * A0 * Math.pow(H, 0.5) * ends;
+      detailText = `D=${D}cm, ${ends} đầu chảy`;
+    } else if (currentType === 'han_hdpe') {
+      const L = parseFloat(document.getElementById('inputL').value) || 0;
+      const w = parseFloat(document.getElementById('inputW').value) || 0;
+      if (L <= 0 || w <= 0) { alert('Vui lòng nhập đủ chiều dài L và rộng w!'); return; }
+      const A0 = L * w;
+      Q = 1.595 * 0.63 * A0 * Math.pow(H, 1.0);
+      detailText = `Khe xì ${L}x${w}cm`;
+    } else if (currentType === 'nut_hdpe') {
+      const L = parseFloat(document.getElementById('inputL').value) || 0;
+      const w = parseFloat(document.getElementById('inputW').value) || 0;
+      if (L <= 0 || w <= 0) { alert('Vui lòng nhập đủ chiều dài L và rộng w!'); return; }
+      const A0 = (Math.PI * L * w) / 4;
+      Q = 1.595 * 0.65 * A0 * Math.pow(H, 1.3);
+      detailText = `Vết nứt ${L}x${w}cm`;
+    } else if (currentType === 'nut_gang') {
+      const L = parseFloat(document.getElementById('inputL').value) || 0;
+      const w = parseFloat(document.getElementById('inputW').value) || 0;
+      if (L <= 0 || w <= 0) { alert('Vui lòng nhập đủ chiều dài L và rộng w!'); return; }
+      const A0 = (Math.PI * L * w) / 4;
+      Q = 1.595 * 0.62 * A0 * Math.pow(H, 0.5);
+      detailText = `Vết nứt ${L}x${w}cm`;
+    } else if (currentType === 'roang_hdpe') {
+      Q = 1.11 * Math.pow(H, 0.65);
+      detailText = 'Mặc định A0=1.2cm²';
+    } else if (currentType === 'roang_gang') {
+      Q = 10.77 * Math.pow(H, 0.5);
+      detailText = 'Mặc định A0=11.25cm²';
+    }
+
+    const V = Q * t;
+    const qStr = Q.toFixed(1);
+    const vStr = V.toFixed(1);
+
+    document.getElementById('resQ').innerText = `${qStr} m³/h`;
+    document.getElementById('resV').innerText = `${vStr} m³`;
+    document.getElementById('resultBox').style.display = 'block';
+
+    lastReport = `BÁO CÁO THẤT THOÁT NƯỚC\n- Sự cố: ${typeNames[currentType]} (${detailText})\n- Áp lực: ${hVal} ${unit}\n- Thời gian: ${hours}g ${mins}p\n- Lưu lượng (Q): ${qStr} m³/h\n- Tổng lượng nước mất (V): ${vStr} m³`;
+    document.getElementById('btnCopy').innerText = 'Sao chép báo cáo gửi Zalo';
+  }
+
+  function copyReport() {
+    navigator.clipboard.writeText(lastReport).then(() => {
+      document.getElementById('btnCopy').innerText = '✓ Đã sao chép! Dán vào Zalo ngay';
+    });
+  }
+</script>
+</body>
+</html>
