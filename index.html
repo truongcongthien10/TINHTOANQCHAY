@@ -11,11 +11,24 @@
     h1 { font-size: 20px; margin: 0 0 4px; color: #0369a1; text-align: center; }
     .sub { font-size: 13px; color: #64748b; text-align: center; margin-bottom: 16px; }
     .step-title { font-size: 14px; font-weight: 700; margin: 14px 0 8px; color: #0f172a; }
-    
-    /* Nút chọn sự cố */
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .group-label { font-size: 12px; font-weight: 600; color: #64748b; margin: 8px 0 4px; }
+
+    /* Bỏ mũi tên tăng giảm trên các ô input number */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    /* Lưới 3 hàng nút chọn sự cố */
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 6px; }
     .btn-type {
-      padding: 12px 8px; border: 2px solid #cbd5e1; border-radius: 10px;
+      padding: 11px 6px; border: 2px solid #cbd5e1; border-radius: 10px;
       background: #f8fafc; font-size: 13px; font-weight: 600; color: #334155;
       cursor: pointer; text-align: center; line-height: 1.3;
     }
@@ -25,19 +38,18 @@
     .field { margin-bottom: 12px; }
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
     input, select {
-      width: 100%; padding: 12px; font-size: 16px; border: 1.5px solid #cbd5e1;
-      border-radius: 10px; outline: none; background: #fff;
+      width: 100%; padding: 11px 12px; font-size: 15px; border: 1.5px solid #cbd5e1;
+      border-radius: 10px; outline: none; background: #fff; color: #0f172a;
     }
     input:focus, select:focus { border-color: #0284c7; }
     .row { display: flex; gap: 8px; }
     .row > div { flex: 1; }
-    .quick-d { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .chip {
-      padding: 6px 10px; font-size: 12px; font-weight: 600; background: #e2e8f0;
-      border-radius: 6px; border: none; cursor: pointer; color: #334155;
-    }
-    .chip:active { background: #0284c7; color: #fff; }
     .hint { font-size: 12px; color: #64748b; margin-top: 4px; }
+    .id-badge {
+      margin-top: 6px; padding: 8px 10px; background: #f0f9ff;
+      border: 1px dashed #38bdf8; border-radius: 8px;
+      font-size: 13px; color: #0369a1; font-weight: 600;
+    }
 
     /* Nút tính toán */
     .btn-calc {
@@ -69,31 +81,49 @@
   <h1>TÍNH LƯỢNG NƯỚC SỰ CỐ</h1>
   <div class="sub">Công cụ hiện trường • Mô hình FAVAD (HueWACO)</div>
 
-  <!-- BƯỚC 1 -->
+  <!-- BƯỚC 1: 3 HÀNG -->
   <div class="step-title">1. Chọn loại sự cố</div>
-  <div class="grid" id="typeGrid">
-    <button type="button" class="btn-type active" data-type="be_hdpe">Bể / Đứt lìa<br>ống HDPE</button>
+
+  <div class="group-label">Bể ống & Mối hàn nhiệt</div>
+  <div class="row-2">
+    <button type="button" class="btn-type active" data-type="be_ong">Bể / Đứt lìa<br>ống</button>
     <button type="button" class="btn-type" data-type="han_hdpe">Xì mối hàn nhiệt<br>HDPE</button>
+  </div>
+
+  <div class="group-label">Nứt ống</div>
+  <div class="row-2">
     <button type="button" class="btn-type" data-type="nut_hdpe">Nứt ống nhựa<br>HDPE</button>
     <button type="button" class="btn-type" data-type="nut_gang">Nứt ống<br>Gang</button>
-    <button type="button" class="btn-type" data-type="roang_hdpe">Xì roăng phụ kiện<br>HDPE (măng sông/cút)</button>
-    <button type="button" class="btn-type" data-type="roang_gang">Xì roăng phụ kiện<br>Gang</button>
+  </div>
+
+  <div class="group-label">Xì, chảy phụ kiện</div>
+  <div class="row-3">
+    <button type="button" class="btn-type" data-type="roang_hdpe">HDPE</button>
+    <button type="button" class="btn-type" data-type="roang_thep">Thép gia công</button>
+    <button type="button" class="btn-type" data-type="roang_gang">Gang</button>
   </div>
 
   <!-- BƯỚC 2 -->
   <div class="step-title">2. Nhập thông số thực tế</div>
 
-  <!-- Ô nhập cho Bể / Đứt lìa ống -->
-  <div class="field" id="boxD">
-    <label>Đường kính trong ống D (cm)</label>
-    <input type="number" id="inputD" step="0.1" placeholder="Ví dụ: 9.0 (cho ống D110)">
-    <div class="quick-d">
-      <button type="button" class="chip" onclick="setD(5.1)">D63</button>
-      <button type="button" class="chip" onclick="setD(7.3)">D90</button>
-      <button type="button" class="chip" onclick="setD(9.0)">D110</button>
-      <button type="button" class="chip" onclick="setD(13.0)">D160</button>
-      <button type="button" class="chip" onclick="setD(16.3)">D200</button>
+  <!-- Khối chọn vật liệu & cỡ ống cho Bể / Đứt lìa ống -->
+  <div class="field" id="boxBeOng">
+    <div class="row">
+      <div>
+        <label>Vật liệu ống</label>
+        <select id="pipeMaterial" onchange="updatePipeSizes()">
+          <option value="HDPE">Ống HDPE</option>
+          <option value="PVC">Ống PVC / uPVC</option>
+          <option value="GANG">Ống Gang</option>
+        </select>
+      </div>
+      <div>
+        <label>Đường kính ống</label>
+        <select id="pipeSize" onchange="updateInnerDiameterNote()"></select>
+      </div>
     </div>
+    <div class="id-badge" id="innerDiameterNote">Đường kính trong tính toán: —</div>
+
     <div class="field" style="margin-top:10px; margin-bottom:0;">
       <label>Số đầu ống chảy nước</label>
       <select id="numEnds">
@@ -107,19 +137,19 @@
   <div class="field hidden" id="boxLW">
     <div class="row">
       <div>
-        <label>Chiều dài L (cm)</label>
-        <input type="number" id="inputL" step="0.1" placeholder="cm">
+        <label>Chiều dài khe chảy L (cm)</label>
+        <input type="number" id="inputL" inputmode="decimal" step="0.1" placeholder="cm">
       </div>
       <div>
-        <label>Chiều rộng w (cm)</label>
-        <input type="number" id="inputW" step="0.1" placeholder="cm">
+        <label>Chiều rộng khe chảy w (cm)</label>
+        <input type="number" id="inputW" inputmode="decimal" step="0.1" placeholder="cm">
       </div>
     </div>
   </div>
 
-  <!-- Ghi chú cho Xì roăng -->
+  <!-- Ghi chú cho Xì phụ kiện -->
   <div class="field hidden" id="boxRoangNote">
-    <div class="hint" id="roangHint" style="background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;"></div>
+    <div class="hint" id="roangHint" style="background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0; color:#334155;"></div>
   </div>
 
   <!-- Áp lực nước -->
@@ -127,7 +157,7 @@
     <div class="row">
       <div style="flex: 1.5;">
         <label>Áp lực nước lúc sự cố</label>
-        <input type="number" id="inputH" step="0.1" value="20" placeholder="Nhập số">
+        <input type="number" id="inputH" inputmode="decimal" step="0.1" value="20" placeholder="Nhập số">
       </div>
       <div style="flex: 1;">
         <label>Đơn vị</label>
@@ -145,11 +175,11 @@
     <div class="row">
       <div>
         <label>Thời gian chảy (giờ)</label>
-        <input type="number" id="inputHour" min="0" value="1">
+        <input type="number" id="inputHour" inputmode="numeric" min="0" value="0">
       </div>
       <div>
         <label>Phút lẻ</label>
-        <input type="number" id="inputMin" min="0" max="59" value="0">
+        <input type="number" id="inputMin" inputmode="numeric" min="0" max="59" value="30">
       </div>
     </div>
   </div>
@@ -171,17 +201,93 @@
 </div>
 
 <script>
-  let currentType = 'be_hdpe';
+  let currentType = 'be_ong';
   let lastReport = '';
 
+  // Danh sách đường kính ống & đường kính trong (cm) tương ứng từng vật liệu
+  // (Có thể chỉnh sửa lại số cm theo đúng PN/độ dày tiêu chuẩn mà HueWACO đang dùng)
+  const pipeCatalog = {
+    HDPE: [
+      { label: 'D32 (PN10)', idCm: 2.60 },
+      { label: 'D40 (PN10)', idCm: 3.26 },
+      { label: 'D50 (PN10)', idCm: 4.08 },
+      { label: 'D63 (PN10)', idCm: 5.14 },
+      { label: 'D75 (PN10)', idCm: 6.12 },
+      { label: 'D90 (PN10)', idCm: 7.36 },
+      { label: 'D110 (PN10)', idCm: 9.00 },
+      { label: 'D125 (PN10)', idCm: 10.22 },
+      { label: 'D140 (PN10)', idCm: 11.46 },
+      { label: 'D160 (PN10)', idCm: 13.08 },
+      { label: 'D200 (PN10)', idCm: 16.36 },
+      { label: 'D225 (PN10)', idCm: 18.40 },
+      { label: 'D250 (PN10)', idCm: 20.46 },
+      { label: 'D315 (PN10)', idCm: 25.78 }
+    ],
+    PVC: [
+      { label: 'D34', idCm: 2.94 },
+      { label: 'D42', idCm: 3.74 },
+      { label: 'D49', idCm: 4.30 },
+      { label: 'D60', idCm: 5.40 },
+      { label: 'D75', idCm: 6.76 },
+      { label: 'D90', idCm: 8.14 },
+      { label: 'D110', idCm: 9.94 },
+      { label: 'D114', idCm: 10.30 },
+      { label: 'D140', idCm: 12.66 },
+      { label: 'D160', idCm: 14.46 },
+      { label: 'D200', idCm: 18.08 },
+      { label: 'D220', idCm: 19.90 },
+      { label: 'D250', idCm: 22.62 }
+    ],
+    GANG: [
+      { label: 'DN80', idCm: 8.0 },
+      { label: 'DN100', idCm: 10.0 },
+      { label: 'DN125', idCm: 12.5 },
+      { label: 'DN150', idCm: 15.0 },
+      { label: 'DN200', idCm: 20.0 },
+      { label: 'DN250', idCm: 25.0 },
+      { label: 'DN300', idCm: 30.0 },
+      { label: 'DN400', idCm: 40.0 },
+      { label: 'DN500', idCm: 50.0 },
+      { label: 'DN600', idCm: 60.0 }
+    ]
+  };
+
   const typeNames = {
-    be_hdpe: 'Bể / Đứt lìa ống HDPE',
+    be_ong: 'Bể / Đứt lìa ống',
     han_hdpe: 'Xì mối hàn nhiệt HDPE',
     nut_hdpe: 'Nứt ống nhựa HDPE',
     nut_gang: 'Nứt ống Gang',
-    roang_hdpe: 'Xì roăng phụ kiện HDPE',
-    roang_gang: 'Xì roăng phụ kiện Gang'
+    roang_hdpe: 'Xì chảy phụ kiện HDPE',
+    roang_thep: 'Xì chảy phụ kiện Thép gia công',
+    roang_gang: 'Xì chảy phụ kiện Gang'
   };
+
+  function updatePipeSizes() {
+    const mat = document.getElementById('pipeMaterial').value;
+    const sizeSelect = document.getElementById('pipeSize');
+    sizeSelect.innerHTML = '';
+
+    pipeCatalog[mat].forEach((item, idx) => {
+      const opt = document.createElement('option');
+      opt.value = item.idCm;
+      opt.textContent = item.label;
+      if (mat === 'HDPE' && item.label.startsWith('D110')) opt.selected = true;
+      if (mat === 'PVC' && item.label === 'D90') opt.selected = true;
+      if (mat === 'GANG' && item.label === 'DN100') opt.selected = true;
+      sizeSelect.appendChild(opt);
+    });
+    updateInnerDiameterNote();
+  }
+
+  function updateInnerDiameterNote() {
+    const idCm = parseFloat(document.getElementById('pipeSize').value) || 0;
+    const idMm = (idCm * 10).toFixed(1).replace('.0', '');
+    document.getElementById('innerDiameterNote').textContent =
+      `Đường kính trong tính toán (D): ${idCm.toFixed(2).replace('.', ',')} cm (${idMm} mm)`;
+  }
+
+  // Khởi tạo danh sách cỡ ống mặc định
+  updatePipeSizes();
 
   // Xử lý chọn loại sự cố
   document.querySelectorAll('.btn-type').forEach(btn => {
@@ -190,27 +296,25 @@
       btn.classList.add('active');
       currentType = btn.dataset.type;
 
-      document.getElementById('boxD').classList.toggle('hidden', currentType !== 'be_hdpe');
+      document.getElementById('boxBeOng').classList.toggle('hidden', currentType !== 'be_ong');
       document.getElementById('boxLW').classList.toggle('hidden', !['han_hdpe', 'nut_hdpe', 'nut_gang'].includes(currentType));
-      document.getElementById('boxRoangNote').classList.toggle('hidden', !['roang_hdpe', 'roang_gang'].includes(currentType));
+      document.getElementById('boxRoangNote').classList.toggle('hidden', !['roang_hdpe', 'roang_thep', 'roang_gang'].includes(currentType));
 
       if (currentType === 'roang_hdpe') {
-        document.getElementById('roangHint').innerText = 'Đã tính sẵn trung bình khe xì roăng HDPE (dài 3cm x rộng 0.4cm, A0 = 1.2 cm²). Chỉ cần nhập áp lực và thời gian.';
+        document.getElementById('roangHint').innerText = 'Đã tính sẵn trung bình khe xì roăng HDPE (dài 3 cm × rộng 0,4 cm, A0 = 1,2 cm²). Chỉ cần nhập áp lực và thời gian.';
+      } else if (currentType === 'roang_thep') {
+        document.getElementById('roangHint').innerText = 'Đã tính sẵn trung bình khe xì phụ kiện Thép gia công (A0 = 6,0 cm², N1 = 0,5). Chỉ cần nhập áp lực và thời gian.';
       } else if (currentType === 'roang_gang') {
-        document.getElementById('roangHint').innerText = 'Đã tính sẵn trung bình khe xì roăng Gang (dài 15cm x rộng 0.75cm, A0 = 11.25 cm²). Chỉ cần nhập áp lực và thời gian.';
+        document.getElementById('roangHint').innerText = 'Đã tính sẵn trung bình khe xì roăng Gang (dài 15 cm × rộng 0,75 cm, A0 = 11,25 cm²). Chỉ cần nhập áp lực và thời gian.';
       }
       document.getElementById('resultBox').style.display = 'none';
     });
   });
 
-  function setD(val) {
-    document.getElementById('inputD').value = val;
-  }
-
   function tinhToan() {
     let hVal = parseFloat(document.getElementById('inputH').value) || 0;
     const unit = document.getElementById('unitH').value;
-    const H = unit === 'bar' ? hVal * 10.2 : hVal; // Đổi bar sang m cột nước
+    const H = unit === 'bar' ? hVal * 10.2 : hVal;
 
     const hours = parseFloat(document.getElementById('inputHour').value) || 0;
     const mins = parseFloat(document.getElementById('inputMin').value) || 0;
@@ -221,13 +325,16 @@
     let Q = 0;
     let detailText = '';
 
-    if (currentType === 'be_hdpe') {
-      const D = parseFloat(document.getElementById('inputD').value) || 0;
+    if (currentType === 'be_ong') {
+      const mat = document.getElementById('pipeMaterial').value;
+      const sizeSelect = document.getElementById('pipeSize');
+      const sizeLabel = sizeSelect.options[sizeSelect.selectedIndex].text;
+      const D = parseFloat(sizeSelect.value) || 0; // Đường kính trong (cm)
       const ends = parseInt(document.getElementById('numEnds').value) || 1;
-      if (D <= 0) { alert('Vui lòng nhập đường kính trong ống D!'); return; }
       const A0 = (Math.PI * D * D) / 4;
-      Q = 1.595 * 0.82 * A0 * Math.pow(H, 0.5) * ends;
-      detailText = `D=${D}cm, ${ends} đầu chảy`;
+      const N1 = 0.5;
+      Q = 1.595 * 0.82 * A0 * Math.pow(H, N1) * ends;
+      detailText = `${mat} ${sizeLabel} (D trong=${D}cm), ${ends} đầu chảy`;
     } else if (currentType === 'han_hdpe') {
       const L = parseFloat(document.getElementById('inputL').value) || 0;
       const w = parseFloat(document.getElementById('inputW').value) || 0;
@@ -252,14 +359,18 @@
     } else if (currentType === 'roang_hdpe') {
       Q = 1.11 * Math.pow(H, 0.65);
       detailText = 'Mặc định A0=1.2cm²';
+    } else if (currentType === 'roang_thep') {
+      // Thép gia công (thân cứng N1=0.5, Cd=0.60, A0=6.0cm² -> 1.595*0.60*6.0 = 5.74)
+      Q = 5.74 * Math.pow(H, 0.5);
+      detailText = 'Mặc định A0=6.0cm²';
     } else if (currentType === 'roang_gang') {
       Q = 10.77 * Math.pow(H, 0.5);
       detailText = 'Mặc định A0=11.25cm²';
     }
 
     const V = Q * t;
-    const qStr = Q.toFixed(1);
-    const vStr = V.toFixed(1);
+    const qStr = Q.toFixed(1).replace('.', ',');
+    const vStr = V.toFixed(1).replace('.', ',');
 
     document.getElementById('resQ').innerText = `${qStr} m³/h`;
     document.getElementById('resV').innerText = `${vStr} m³`;
